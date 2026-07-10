@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Product Roadmap &amp; Feature Requests · Demo</title>
+<!--
+  Product Roadmap & Feature Requests  --  demo / portfolio version
+  ================================================================
+  WHAT THIS IS: a single-file, zero-install roadmap board plus
+  community feature-request system. Roadmap tab shows delivery
+  status as kanban columns; Requests tab lets users submit ideas,
+  vote, comment, filter, search, and sort (including a trending
+  sort that weights discussion). Data persists per-browser via
+  localStorage and exports to JSON for analysis or migration.
+
+  All data is NOTIONAL, drawn from a fictional municipal fleet
+  maintenance program (FMS) used across my public frameworks.
+  Nothing here derives from any customer system or work product.
+
+  Build note: AI-assisted build, human-directed. Concept, data
+  model, and design direction are mine; drafting was accelerated
+  with an AI pair. Verified and maintained by hand.
+
+  RUN LOCALLY: double-click the file; any modern browser works.
+  This prototype can later be pointed at Dataverse, SharePoint,
+  or any persistent service by replacing the load/save functions.
+  ================================================================
+-->
+<style>
+:root{
+  --field:#f6f3ed;--paper:#fff;--paper2:#fbfaf6;--ink:#2c2a26;--muted:#8c8578;
+  --gold:#caa64a;--orange:#dd7a3c;--scarlet:#9e1b32;--scarlet-dark:#7d1426;
+  --line:#e0dacd;--line-strong:#cfc6b6;--green:#587c62;--blue:#607b91;
+  --shadow:0 12px 40px rgba(44,42,38,.10);--radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eceae3;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.shell{max-width:1480px;margin:0 auto;padding:20px}
+.app{min-height:calc(100vh - 40px);background:var(--field);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.topbar{min-height:86px;padding:15px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;background:rgba(246,243,237,.96);position:sticky;top:0;z-index:30;backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}.brand-mark{width:42px;height:42px;border:2px solid var(--gold);border-radius:10px;display:grid;place-items:center;background:#fff;color:var(--scarlet);font-weight:800;letter-spacing:-.04em}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--scarlet);font-weight:800}.title{font-size:22px;line-height:1.1;font-weight:750;margin-top:3px}.subtitle{font-size:12.5px;color:var(--muted);margin-top:3px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 14px;font-size:13px;font-weight:650;transition:.15s}.btn:hover{border-color:var(--muted);transform:translateY(-1px)}.btn.primary{background:var(--scarlet);border-color:var(--scarlet);color:#fff}.btn.primary:hover{background:var(--scarlet-dark)}.btn.ghost{background:transparent}.btn.icon{padding:9px 11px}
+.hero{padding:28px 28px 22px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.6fr);gap:28px;align-items:end}.hero h1{font-size:34px;letter-spacing:-.03em;margin:0 0 8px}.hero p{font-size:14px;line-height:1.6;color:#5e594f;margin:0;max-width:760px}.hero-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px}.hero-card b{display:block;font-size:13px;margin-bottom:4px}.hero-card span{font-size:12px;color:var(--muted);line-height:1.45}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.kpi{padding:15px 24px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}.kpi strong{display:block;font-size:26px;line-height:1}.kpi span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.tabs{display:flex;gap:4px;padding:16px 24px 0}.tab{border:0;background:transparent;border-bottom:3px solid transparent;padding:10px 14px 12px;font-size:13px;font-weight:700;color:var(--muted)}.tab.active{color:var(--scarlet);border-color:var(--scarlet)}
+.view{display:none}.view.active{display:block}
+.roadmap-wrap{padding:20px 24px 30px;overflow-x:auto}.roadmap{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:14px;min-width:1100px}.column{border:1px solid var(--line);border-radius:12px;background:var(--paper2);min-height:500px;overflow:hidden}.column-head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#fff}.column-title{display:flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:800}.status-dot{width:9px;height:9px;border-radius:50%}.column-count{font-size:11px;color:var(--muted);background:var(--field);border:1px solid var(--line);padding:2px 7px;border-radius:12px}.cards{padding:10px;display:flex;flex-direction:column;gap:9px}.road-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;transition:.15s}.road-card:hover{border-color:var(--line-strong);box-shadow:0 7px 18px rgba(44,42,38,.07);transform:translateY(-1px)}.road-card h3{font-size:14px;line-height:1.35;margin:0 0 7px}.road-card p{font-size:12px;line-height:1.45;color:#686257;margin:0 0 11px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.tag{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}.vote-mini{border:1px solid var(--line);background:var(--field);border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700}
+.board{display:grid;grid-template-columns:235px minmax(0,1fr);gap:0;border-top:1px solid var(--line)}.filters{padding:19px 16px;border-right:1px solid var(--line);background:var(--paper2);min-height:650px}.filter-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800;margin:0 8px 8px}.filter-btn{width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;font-size:12.5px;color:#5c574f;display:flex;justify-content:space-between;align-items:center}.filter-btn:hover{background:#fff}.filter-btn.active{background:#fff;color:var(--scarlet);font-weight:700;box-shadow:inset 3px 0 var(--scarlet)}.filter-btn b{font-size:10px;color:var(--muted);font-weight:700}.filter-sep{height:1px;background:var(--line);margin:14px 8px}
+.board-main{padding:18px 22px 30px;min-width:0}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.search{flex:1;min-width:240px;position:relative}.search input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px 10px 36px;background:#fff;color:var(--ink)}.search:before{content:"⌕";position:absolute;left:12px;top:7px;color:var(--muted);font-size:19px}.select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 30px 9px 10px;font-size:12.5px;color:var(--ink)}.result-meta{font-size:11px;color:var(--muted);margin:0 0 8px}
+.request-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}.request{display:grid;grid-template-columns:68px minmax(0,1fr) 98px;gap:14px;padding:16px;border-bottom:1px solid var(--line);align-items:start}.request:last-child{border-bottom:0}.vote-box{border:1px solid var(--line);border-radius:9px;background:var(--field);text-align:center;overflow:hidden}.vote-box button{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:5px;color:var(--scarlet);font-size:16px;line-height:1}.vote-box button:hover,.vote-box button.voted{background:var(--scarlet);color:#fff}.vote-box strong{display:block;font-size:17px;padding:5px 3px 1px}.vote-box span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-bottom:6px}.request h3{font-size:15px;margin:0 0 5px}.request h3 button{border:0;background:transparent;padding:0;text-align:left;color:inherit;font-weight:750}.request h3 button:hover{color:var(--scarlet)}.request p{font-size:12.5px;color:#686257;line-height:1.5;margin:0 0 9px}.meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}.pill{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:20px;padding:3px 8px;border:1px solid var(--line);background:var(--field)}.request-side{text-align:right}.comments{font-size:11px;color:var(--muted);margin-top:8px}.date{font-size:10.5px;color:var(--muted)}.empty{padding:48px;text-align:center;color:var(--muted);font-size:13px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(44,42,38,.48);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--paper2);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.22)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);background:#fff}.modal-head h2{font-size:17px;margin:0}.close{border:0;background:transparent;font-size:22px;color:var(--muted)}.modal-body{padding:18px}.field{margin-bottom:13px}.field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 11px;color:var(--ink)}.field textarea{min-height:120px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 18px 18px}.detail-grid{display:grid;grid-template-columns:90px 1fr;gap:16px}.detail-vote{border:1px solid var(--line);border-radius:10px;background:#fff;text-align:center;padding:10px;height:max-content}.detail-vote strong{font-size:30px;display:block}.detail-copy h2{font-size:22px;margin:0 0 8px}.detail-copy p{font-size:13px;line-height:1.65;color:#5f5a51}.comment-list{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.comment-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:12px}.comment-item b{display:block;margin-bottom:3px}.comment-item span{color:var(--muted);font-size:10px}.comment-form{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.comment-form input{border:1px solid var(--line);border-radius:8px;padding:9px 10px}.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:200}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.footer{padding:11px 24px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:15px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}.board{grid-template-columns:1fr}.filters{border-right:0;border-bottom:1px solid var(--line);min-height:0;display:flex;gap:4px;overflow:auto}.filter-title,.filter-sep{display:none}.filter-btn{min-width:max-content;width:auto}.request{grid-template-columns:60px minmax(0,1fr)}.request-side{grid-column:2;text-align:left;display:flex;gap:12px}.topbar{position:static}.subtitle{display:none}}
+@media(max-width:580px){.shell{padding:0}.app{border-radius:0;border-left:0;border-right:0}.topbar,.hero,.board-main{padding-left:16px;padding-right:16px}.top-actions .btn.ghost{display:none}.kpis{grid-template-columns:1fr 1fr}.request{padding:12px;gap:10px}.title{font-size:18px}.brand-mark{width:36px;height:36px}.hero h1{font-size:28px}.detail-grid{grid-template-columns:1fr}.detail-vote{display:flex;align-items:center;justify-content:space-between}}
+</style>
+</head>
+<body>
+<div class="shell"><main class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">F</div><div><div class="eyebrow">Fleet Maintenance System · Demo — Notional Data</div><div class="title">Capability Roadmap &amp; Feature Requests</div><div class="subtitle">One place to see delivery status, submit ideas, and prioritize what matters most.</div></div></div>
+  <div class="top-actions"><button class="btn ghost" id="exportBtn">Export data</button><button class="btn primary" id="submitTop">+ Submit request</button></div>
+</header>
+<section class="hero">
+  <div><h1>Help shape the product.</h1><p>Review planned capabilities, see what is being built, and vote for improvements that would deliver the most value to technicians, shop supervisors, fleet managers, and supporting staff.</p></div>
+  <div class="hero-card"><b>No login required</b><span>Votes and submissions are stored in this browser. This prototype can later be connected to Dataverse, SharePoint, or another persistent service.</span></div>
+</section>
+<section class="kpis" id="kpis"></section>
+<nav class="tabs" aria-label="Primary views"><button class="tab active" data-view="roadmap">Roadmap</button><button class="tab" data-view="requests">Feature requests</button></nav>
+<section class="view active" id="roadmapView"><div class="roadmap-wrap"><div class="roadmap" id="roadmap"></div></div></section>
+<section class="view" id="requestsView"><div class="board"><aside class="filters" id="filters"></aside><section class="board-main"><div class="toolbar"><div class="search"><input id="searchInput" type="search" placeholder="Search requests" aria-label="Search requests"></div><select class="select" id="sortSelect" aria-label="Sort requests"><option value="trending">Trending</option><option value="top">Top voted</option><option value="newest">Newest</option><option value="oldest">Oldest</option></select><button class="btn primary" id="submitBoard">Submit</button></div><div class="result-meta" id="resultMeta"></div><div class="request-list" id="requestList"></div></section></div></section>
+<footer class="footer"><span>FMS · Product roadmap demo — all data notional</span><span id="updated"></span></footer>
+</main></div>
+<div class="modal-backdrop" id="submitModal" role="dialog" aria-modal="true"><div class="modal"><div class="modal-head"><h2>Create feature request</h2><button class="close" data-close="submitModal" aria-label="Close">×</button></div><form id="requestForm"><div class="modal-body"><div class="field"><label for="reqTitle">Title</label><input id="reqTitle" maxlength="100" required placeholder="What capability or improvement is needed?"></div><div class="field"><label for="reqDetails">Details</label><textarea id="reqDetails" required placeholder="Describe the user need, current friction, and desired outcome."></textarea></div><div class="field"><label for="reqArea">Capability area</label><select id="reqArea"><option>Technician Experience</option><option>Supervisor Experience</option><option>Workflow Services</option><option>Decision Services</option><option>Reporting &amp; Analytics</option><option>Platform Foundation</option></select></div><div class="field"><label for="reqName">Submitted by</label><input id="reqName" maxlength="60" placeholder="Optional name or team"></div></div><div class="modal-actions"><button type="button" class="btn" data-close="submitModal">Cancel</button><button class="btn primary" type="submit">Submit request</button></div></form></div></div>
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true"><div class="modal"><div class="modal-head"><h2>Feature request</h2><button class="close" data-close="detailModal" aria-label="Close">×</button></div><div class="modal-body" id="detailBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+/* ---- status vocabulary ----
+   Requests move: open -> review -> planned -> progress -> live (or closed).
+   Only four statuses appear as roadmap columns (below); "open" and
+   "closed" live on the Requests board, keeping the roadmap a statement
+   of intent rather than a raw intake queue. */
+const STATUS={open:{label:'Open',color:'#8c8578'},review:{label:'Under review',color:'#607b91'},planned:{label:'Planned',color:'#caa64a'},progress:{label:'In progress',color:'#dd7a3c'},live:{label:'Live',color:'#9e1b32'},closed:{label:'Closed',color:'#587c62'}};
+const ROADMAP_STATUSES=['planned','progress','live','review']; // column order: intent, activity, delivered, then items still being assessed
+/* ---- Notional demo dataset (fictional FMS program) -----------------
+   The three "planned/progress/live" spine items mirror the enablement
+   chain from my delivery-planning-framework worked example:
+   data cleanup -> work order automation -> parts forecasting.
+   Fields: status drives the roadmap column; votes/comments drive the
+   trending sort; created drives newest/oldest. All content invented. */
+const DEFAULTS=[
+{id:'r1',title:'Work order creation and closeout',details:'Allow technicians and supervisors to create work orders, capture required information, and close completed work with a full record.',area:'Technician Experience',status:'live',votes:84,comments:[{name:'Shop Supervisor SME',text:'Validated during the initial workflow review.',date:'2026-06-11'}],created:'2026-04-08'},
+{id:'r2',title:'Status visibility and notifications',details:'Provide clear lifecycle status, ownership, aging, and notifications so users know where a work order is and what action is required.',area:'Technician Experience',status:'progress',votes:71,comments:[],created:'2026-05-02'},
+{id:'r3',title:'Vehicle master data cleanup',details:'Correct and standardize vehicle records so automation, forecasting, and reporting run on data the shops can trust.',area:'Platform Foundation',status:'progress',votes:96,comments:[{name:'Central Garage',text:'Half our records list the wrong engine spec. This unlocks everything else.',date:'2026-07-02'}],created:'2026-04-18'},
+{id:'r4',title:'Approval routing with attachments',details:'Route work orders through supervisor and fleet-office review with role-based actions, comments, and full audit history.',area:'Workflow Services',status:'planned',votes:79,comments:[],created:'2026-05-22'},
+{id:'r5',title:'Preventive maintenance rules engine',details:'Evaluate service-interval rules consistently and surface explainable results before work orders are generated automatically.',area:'Decision Services',status:'planned',votes:63,comments:[],created:'2026-06-09'},
+{id:'r6',title:'Executive fleet dashboard',details:'Provide leadership with trusted views of fleet readiness, work order status, parts consumption, and emerging risk.',area:'Reporting & Analytics',status:'review',votes:58,comments:[],created:'2026-06-20'},
+{id:'r7',title:'Mobile-friendly work order review',details:'Optimize review and approval actions for tablets and phones in the yard without reducing auditability.',area:'Technician Experience',status:'open',votes:43,comments:[],created:'2026-07-01'},
+{id:'r8',title:'Saved supervisor searches',details:'Allow supervisors to save frequently used combinations of vehicle type, location, status, and technician filters.',area:'Supervisor Experience',status:'open',votes:51,comments:[],created:'2026-07-04'},
+{id:'r9',title:'Work order audit timeline',details:'Show every meaningful work order event, actor, timestamp, decision, and change in a readable chronological history.',area:'Platform Foundation',status:'live',votes:67,comments:[],created:'2026-03-29'},
+{id:'r10',title:'Service record and invoice generation',details:'Generate completion documents from approved data and prepare them for signature and final record keeping.',area:'Workflow Services',status:'planned',votes:88,comments:[],created:'2026-05-27'}];
+// localStorage keys; bump the version suffix if the data shape ever changes
+const KEY='fms-roadmap-v1',VOTE_KEY='fms-roadmap-votes-v1';
+let items=load(),voted=loadVotes(),filter='all',query='',sort='trending',activeId=null;
+const $=id=>document.getElementById(id);
+// esc() runs on ALL user-originated strings before they touch innerHTML
+// (titles, details, names, comments). Do not render user input without it.
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)&&x.length?x:structuredClone(DEFAULTS)}catch(e){return structuredClone(DEFAULTS)}}
+function loadVotes(){try{return new Set(JSON.parse(localStorage.getItem(VOTE_KEY))||[])}catch(e){return new Set()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(VOTE_KEY,JSON.stringify([...voted]));$('updated').textContent='Last updated: '+new Date().toLocaleDateString()}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2400)}
+function statusPill(s){return '<span class="pill" style="color:'+STATUS[s].color+';border-color:'+STATUS[s].color+'55">'+STATUS[s].label+'</span>'}
+function renderKPIs(){const totalVotes=items.reduce((a,x)=>a+x.votes,0),live=items.filter(x=>x.status==='live').length,progress=items.filter(x=>x.status==='progress').length;$('kpis').innerHTML='<div class="kpi"><strong>'+items.length+'</strong><span>Total requests</span></div><div class="kpi"><strong>'+totalVotes+'</strong><span>Community votes</span></div><div class="kpi"><strong>'+progress+'</strong><span>In progress</span></div><div class="kpi"><strong>'+live+'</strong><span>Capabilities live</span></div>'}
+function renderRoadmap(){
+ $('roadmap').innerHTML=ROADMAP_STATUSES.map(st=>{const list=items.filter(x=>x.status===st).sort((a,b)=>b.votes-a.votes);return '<section class="column"><header class="column-head"><div class="column-title"><span class="status-dot" style="background:'+STATUS[st].color+'"></span>'+STATUS[st].label+'</div><span class="column-count">'+list.length+'</span></header><div class="cards">'+(list.length?list.map(x=>'<article class="road-card" data-open="'+x.id+'"><h3>'+esc(x.title)+'</h3><p>'+esc(x.details)+'</p><div class="card-foot"><span class="tag">'+esc(x.area)+'</span><span class="vote-mini">▲ '+x.votes+'</span></div></article>').join(''):'<div class="empty">No items</div>')+'</div></section>'}).join('');
+ document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openDetail(el.dataset.open));
+}
+function renderFilters(){const keys=['all','open','review','planned','progress','live','closed'];$('filters').innerHTML='<div class="filter-title">Status</div>'+keys.map(k=>'<button class="filter-btn '+(filter===k?'active':'')+'" data-filter="'+k+'"><span>'+(k==='all'?'Show all':STATUS[k].label)+'</span><b>'+items.filter(x=>k==='all'||x.status===k).length+'</b></button>').join('')+'<div class="filter-sep"></div><div class="filter-title">Capability areas</div>'+[...new Set(items.map(x=>x.area))].sort().map(a=>'<button class="filter-btn '+(filter===a?'active':'')+'" data-filter="'+esc(a)+'"><span>'+esc(a)+'</span><b>'+items.filter(x=>x.area===a).length+'</b></button>').join('');document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderFilters();renderRequests()})}
+function filtered(){let arr=items.filter(x=>(filter==='all'||x.status===filter||x.area===filter)&&(!query||(x.title+' '+x.details+' '+x.area).toLowerCase().includes(query.toLowerCase())));if(sort==='top')arr.sort((a,b)=>b.votes-a.votes);if(sort==='newest')arr.sort((a,b)=>new Date(b.created)-new Date(a.created));if(sort==='oldest')arr.sort((a,b)=>new Date(a.created)-new Date(b.created));// trending = votes plus a 4x weight per comment; discussion signals
+  // engagement more strongly than a silent upvote does
+  if(sort==='trending')arr.sort((a,b)=>(b.votes+(b.comments?.length||0)*4)-(a.votes+(a.comments?.length||0)*4));return arr}
+function renderRequests(){const arr=filtered();$('resultMeta').textContent=arr.length+' request'+(arr.length===1?'':'s');$('requestList').innerHTML=arr.length?arr.map(x=>'<article class="request"><div class="vote-box"><button aria-label="Vote for '+esc(x.title)+'" class="'+(voted.has(x.id)?'voted':'')+'" data-vote="'+x.id+'">▲</button><strong>'+x.votes+'</strong><span>votes</span></div><div><h3><button data-detail="'+x.id+'">'+esc(x.title)+'</button></h3><p>'+esc(x.details)+'</p><div class="meta">'+statusPill(x.status)+'<span>'+esc(x.area)+'</span></div></div><div class="request-side"><div class="date">'+new Date(x.created+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'</div><div class="comments">◌ '+(x.comments?.length||0)+' comments</div></div></article>').join(''):'<div class="empty">No requests match these filters.</div>';document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>vote(b.dataset.vote));document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openDetail(b.dataset.detail))}
+/* Voting is a toggle: one vote per item per browser, removable.
+   The voted-id set persists separately from the items so re-imported
+   data doesn't grant anyone a second vote. */
+function vote(id){const x=items.find(i=>i.id===id);if(!x)return;if(voted.has(id)){x.votes--;voted.delete(id);toast('Vote removed.')}else{x.votes++;voted.add(id);toast('Vote recorded.')}save();renderAll();if(activeId===id)openDetail(id)}
+function openModal(id){$(id).classList.add('open');document.body.style.overflow='hidden'}function closeModal(id){$(id).classList.remove('open');if(!document.querySelector('.modal-backdrop.open'))document.body.style.overflow=''}
+function openDetail(id){activeId=id;const x=items.find(i=>i.id===id);if(!x)return;$('detailBody').innerHTML='<div class="detail-grid"><div class="detail-vote"><strong>'+x.votes+'</strong><span class="tag">votes</span><button class="btn '+(voted.has(id)?'primary':'')+'" id="detailVote" style="margin-top:9px;width:100%">▲ '+(voted.has(id)?'Voted':'Vote')+'</button></div><div class="detail-copy"><div class="meta">'+statusPill(x.status)+'<span>'+esc(x.area)+'</span></div><h2>'+esc(x.title)+'</h2><p>'+esc(x.details)+'</p><div class="comment-list"><div class="filter-title" style="margin-left:0">Discussion</div>'+(x.comments?.length?x.comments.map(c=>'<div class="comment-item"><b>'+esc(c.name||'Anonymous')+'</b>'+esc(c.text)+'<br><span>'+new Date(c.date+'T12:00:00').toLocaleDateString()+'</span></div>').join(''):'<div class="result-meta">No comments yet.</div>')+'<form class="comment-form" id="commentForm"><input id="commentInput" required maxlength="300" placeholder="Add a comment"><button class="btn" type="submit">Post</button></form></div></div></div>';openModal('detailModal');$('detailVote').onclick=()=>vote(id);$('commentForm').onsubmit=e=>{e.preventDefault();const val=$('commentInput').value.trim();if(!val)return;x.comments=x.comments||[];x.comments.push({name:'Community member',text:val,date:new Date().toISOString().slice(0,10)});save();renderAll();openDetail(id);toast('Comment added.')}}
+// Every render also persists; on first load this seeds localStorage
+// with the demo data so edits and votes survive a refresh.
+function renderAll(){renderKPIs();renderRoadmap();renderFilters();renderRequests();save()}
+/* New requests enter as status 'open' with the submitter's own vote,
+   and jump the user to the Requests board so they see it land.
+   submittedBy is optional and travels with the JSON export. */
+function submitRequest(e){e.preventDefault();const item={id:'r'+Date.now(),title:$('reqTitle').value.trim(),details:$('reqDetails').value.trim(),area:$('reqArea').value,status:'open',votes:1,comments:[],created:new Date().toISOString().slice(0,10),submittedBy:$('reqName').value.trim()};items.unshift(item);voted.add(item.id);save();renderAll();e.target.reset();closeModal('submitModal');switchView('requests');toast('Request submitted with your vote.')}
+function switchView(v){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));$('roadmapView').classList.toggle('active',v==='roadmap');$('requestsView').classList.toggle('active',v==='requests')}
+// Export the full dataset as formatted JSON: the migration path to
+// Dataverse/SharePoint/etc. is to replace load()/save() and feed this in.
+function exportData(){const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fms-roadmap-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchView(t.dataset.view));$('submitTop').onclick=$('submitBoard').onclick=()=>openModal('submitModal');$('requestForm').onsubmit=submitRequest;$('searchInput').oninput=e=>{query=e.target.value;renderRequests()};$('sortSelect').onchange=e=>{sort=e.target.value;renderRequests()};$('exportBtn').onclick=exportData;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-backdrop.open').forEach(m=>closeModal(m.id))});
+renderAll();
+})();
+</script>
+</body>
+</html>
